@@ -94,7 +94,7 @@ jobs:
             if [ "${{ job.status }}" = "success" ]; then
               echo "**PASS** — the endpoint was reachable, the key was accepted and the model responded."
               echo
-              echo "This is the first real-model confirmation for this repository. Record it in ROADMAP.md."
+              echo "This is the first real-model confirmation for this repository."
             else
               echo "**FAIL** — see the log above for the stage that failed."
               echo
