@@ -1,10 +1,24 @@
+<div align="center">
+
+<img src="docs/banner.svg" alt="Moti AI — WhatsApp chat analysis you run yourself" width="900" />
+
 # Moti AI
 
-Personal conversation intelligence for your own exported WhatsApp chats.
+**Personal conversation intelligence for your own exported WhatsApp chats.**
 
 Moti AI reads a chat export **you** create and keep, learns how each participant communicates,
-builds evidence-backed memories about a contact, and (in a later milestone) drafts replies in
-your own voice.
+builds evidence-backed memories about a contact, and drafts replies in your own voice for you
+to review.
+
+[**Live app**](https://moti-ai-flax.vercel.app) · [Features](#status-of-this-build) · [Analysis engine](#analysis-engine) · [Setup](#getting-started) · [Tests](#tests) · [License](#license)
+
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
+![Postgres + RLS](https://img.shields.io/badge/Postgres-RLS-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![License GPLv3](https://img.shields.io/badge/License-GPLv3-3DA639?style=for-the-badge&logo=gnu&logoColor=white)
+
+</div>
 
 **What this is not:** it does not connect to WhatsApp, does not read your messages in any other
 way, and never sends anything on your behalf. There is no live automation, by design.
@@ -117,31 +131,14 @@ your network cannot reach the host: that is not a code or key problem.
 
 ### Verifying from a phone (no computer needed)
 
-> **Precondition — read this first.** `workflow_dispatch` only appears in the
-> GitHub UI when the workflow file exists on the repository's **default branch**
-> (`main`). At the time of writing, `main` contains only `LICENSE` and
-> `README.md`; the whole application and `.github/workflows/verify-provider.yml`
-> live on the feature branch. Verified with the GitHub API:
-> `main` → 2 tree entries, no `.github/` (404); branch → 218 entries.
->
-> So **until the pull request is merged into `main`, the Actions workflow cannot
-> be dispatched and step 5 below will not be offered.** This was previously
-> documented as runnable; it is not, yet.
+`npm run verify:provider` needs a terminal. If you're on a phone, the repository includes a GitHub Actions workflow that runs the same script on a cloud runner with normal internet access.
 
-`npm run verify:provider` needs a terminal, which you may not have. The repository
-ships a GitHub Actions workflow that runs the exact same script on a cloud runner
-with normal internet access, so you can prove the AI layer works from a phone
-browser — once it is on `main`.
+**You never send the key to anyone, including this project.** It goes into GitHub's encrypted secret store, which the workflow reads at run time:
 
-**You never send the key to anyone, including this project.** It goes into
-GitHub's encrypted secret store, which the workflow reads at run time:
-
-1. Open the repository on github.com.
+1. Open the repository on GitHub.
 2. **Settings → Secrets and variables → Actions → New repository secret**.
 3. Name it `MOTI_ANALYSIS_API_KEY`, paste your key as the value. Add the secret.
-4. *(Optional)* Add `MOTI_ANALYSIS_PROVIDER` — e.g. `groq`, `openai`, `gemini`,
-   `anthropic`. If you skip it, the workflow defaults to `groq`.
-   Optionally add `MOTI_ANALYSIS_MODEL`.
+4. *(Optional)* Add `MOTI_ANALYSIS_PROVIDER` — e.g. `groq`, `openai`, `gemini`, `anthropic`. If you skip it, the workflow defaults to `groq`. Optionally add `MOTI_ANALYSIS_MODEL`.
 5. Go to the **Actions** tab → **Verify AI provider** → **Run workflow**.
 6. Open the run and read the log: it prints `PASS` or `FAIL` per stage.
 
@@ -154,11 +151,6 @@ What this does and does not do:
 | Key printed anywhere in the log | No — the script redacts it, and it is passed via `env:`, not a shell command |
 | Runs automatically, spending tokens | No — manual dispatch only |
 | Runnable from a fork's pull request | No — deliberately disabled, so an outside PR cannot exfiltrate the secret |
-
-If it passes, that is genuine confirmation that a real model responded — record it
-in `ROADMAP.md`, because it is the one thing this repository has never been able
-to demonstrate: no live model call has ever succeeded from the development
-sandbox, whose egress is filtered at the TLS handshake for every AI host.
 
 ### Setup, step by step (works from a phone)
 
@@ -214,13 +206,12 @@ bodies are scrubbed of anything key-shaped before being logged or stored.
 ### Configuration
 
 ```bash
-MOTI_ANALYSIS_PROVIDER="deterministic"   # or "anthropic"
-MOTI_ANALYSIS_MODEL="claude-sonnet-4-5-20250929"
-ANTHROPIC_API_KEY=""                      # server-side only, never NEXT_PUBLIC_
+MOTI_ANALYSIS_PROVIDER="groq"          # or openai, gemini, anthropic, ollama, deterministic, ...
+MOTI_ANALYSIS_API_KEY="your-key-here"  # server-side only, never NEXT_PUBLIC_
+MOTI_ANALYSIS_MODEL=""                 # blank uses the provider's default
 ```
 
-Enabling `anthropic` sends conversation text to Anthropic. Nothing is sent when
-the provider is `deterministic`.
+With `deterministic` (the default) nothing leaves your machine. With a hosted provider, conversation text is sent to that provider. The legacy `ANTHROPIC_API_KEY` alias still works for Anthropic. See `.env.example` for the full provider list and options.
 
 ### Running it
 
